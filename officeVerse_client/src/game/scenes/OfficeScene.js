@@ -1,317 +1,187 @@
-/*
-import Phaser from "phaser";
-import Player from "../entities/Player";
-import { connectMovement, sendMovement } from "../../network/movementSocket";
-
-export default class OfficeScene extends Phaser.Scene {
-  constructor() {
-    super("OfficeScene");
-  }
-
-  create() {
-    // --- TILEMAP ---
-    const map = this.make.tilemap({ key: "office_map" });
-
-    // IMPORTANT: tileset name MUST match Tiled exactly
-    const tileset = map.addTilesetImage("Office_tileset", "tiles");
-
-    const floor = map.createLayer("floor", tileset);
-    const walls = map.createLayer("walls", tileset);
-    const furniture = map.createLayer("furniture", tileset);
-    const collision = map.createLayer("collision", tileset);
-
-    if (collision) {
-      collision.setCollisionByProperty({ collides: true });
-    }
-
-    // --- PLAYER ---
-    this.player = new Player(this, 200, 200);
-    this.physics.add.collider(this.player.sprite, collision);
-
-    // --- CAMERA ---
-    this.cameras.main.startFollow(this.player.sprite);
-    this.cameras.main.setBounds(
-      0,
-      0,
-      map.widthInPixels,
-      map.heightInPixels
-    );
-
-    // --- INPUT (WASD) ---
-    this.keys = this.input.keyboard.addKeys({
-      up: "W",
-      down: "S",
-      left: "A",
-      right: "D"
-    });
-
-    // --- EXIT ZONE SETUP ---
-    this.exitZones = this.physics.add.staticGroup();
-
-    const zonesLayer = map.getObjectLayer("zones");
-
-    if (zonesLayer && zonesLayer.objects) {
-      zonesLayer.objects.forEach(obj => {
-        if (obj.name === "exit") {
-          const zone = this.exitZones.create(
-            obj.x + obj.width / 2,
-            obj.y + obj.height / 2,
-            null
-          );
-
-          zone.setSize(obj.width, obj.height);
-          zone.name = "exit";
-          zone.setVisible(false);
-          zone.refreshBody(); // VERY IMPORTANT
-        }
-      });
-    }
-
-    // --- EXIT OVERLAP ---
-    this.physics.add.overlap(
-      this.player.sprite,
-      this.exitZones,
-      this.handleExit,
-      null,
-      this
-    );
-
-    // --- NETWORK ---
-    connectMovement(this);
-  }
-
-  update() {
-    this.player.move(this.keys);
-
-    sendMovement(
-      Math.round(this.player.sprite.x),
-      Math.round(this.player.sprite.y)
-    );
-  }
-
-  handleExit(player, zone) {
-    if (!zone || zone.name !== "exit") return;
-
-    console.log("EXIT ZONE ENTERED");
-
-    this.cameras.main.fadeOut(300);
-
-    this.time.delayedCall(300, () => {
-      this.scene.start("LauncherScene");
-    });
-  }
-} */
-/*
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.esm.js';
-export default class OfficeScene extends Phaser.Scene {
-    constructor() {
-        super('OfficeScene');
-    }
-
-    preload() {
-        // Tileset & map
-        this.load.image('officeTiles', 'assets/tilesets/officeTiles.png');
-        this.load.tilemapTiledJSON('officeMap', 'assets/maps/officeMap.json');
-
-        // Player sprite sheet
-        this.load.spritesheet('hacker', 'assets/sprites/hacker.png', {
-            frameWidth: 32,
-            frameHeight: 32
-        });
-    }
-
-    create() {
-        // Create Tiled map
-        const map = this.make.tilemap({ key: 'officeMap' });
-        const tileset = map.addTilesetImage('officeTiles');
-        const floorLayer = map.createLayer('Floor', tileset, 0, 0);
-        const wallsLayer = map.createLayer('Walls', tileset, 0, 0);
-
-        wallsLayer.setCollisionByProperty({ collides: true });
-
-        // Add player
-        this.player = this.physics.add.sprite(100, 100, 'hacker', 0);
-        this.physics.add.collider(this.player, wallsLayer);
-        this.player.setCollideWorldBounds(true);
-
-        // Animations
-        this.anims.create({
-            key: 'walk-down',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 0, end: 3 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'walk-left',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 4, end: 7 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'walk-right',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 8, end: 11 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'walk-up',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 12, end: 15 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'idle',
-            frames: [{ key: 'hacker', frame: 0 }],
-            frameRate: 1
-        });
-
-        // Input
-        this.cursors = this.input.keyboard.createCursorKeys();
-    }
-
-    update() {
-        const speed = 100;
-        this.player.body.setVelocity(0);
-
-        // Horizontal movement
-        if (this.cursors.left.isDown) {
-            this.player.body.setVelocityX(-speed);
-            this.player.anims.play('walk-left', true);
-        } else if (this.cursors.right.isDown) {
-            this.player.body.setVelocityX(speed);
-            this.player.anims.play('walk-right', true);
-        }
-
-        // Vertical movement
-        if (this.cursors.up.isDown) {
-            this.player.body.setVelocityY(-speed);
-            this.player.anims.play('walk-up', true);
-        } else if (this.cursors.down.isDown) {
-            this.player.body.setVelocityY(speed);
-            this.player.anims.play('walk-down', true);
-        }
-
-        // Idle
-        if (
-            !this.cursors.left.isDown &&
-            !this.cursors.right.isDown &&
-            !this.cursors.up.isDown &&
-            !this.cursors.down.isDown
-        ) {
-            this.player.anims.play('idle', true);
-        }
-    }
-} */
-
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.esm.js';
+import { connectMovement, sendMovement } from '../../network/MovementSocket.js';
+import { initChat } from '../../network/ChatModule.js';
 
 export default class OfficeScene extends Phaser.Scene {
     constructor() {
         super('OfficeScene');
+        this.otherPlayers = {};
+    }
+
+    init(data) {
+        this.myPlayerName = data?.name || 'Player';
+        this.myPlayerId = data?.id || Math.floor(Math.random() * 100000);
+        this.myPlayerSkin = data?.skin || 0xffffff;
     }
 
     preload() {
-        // Load exported JSON map
         this.load.tilemapTiledJSON('office_map', 'assets/maps/office_map.json');
 
-        // Load tileset image referenced in JSON
         this.load.image('office_tileset', 'assets/tilesets/office_tileset.png');
+        this.load.image('office_tileset2', 'assets/tilesets/office_tileset2.png');
 
-        // Player sprite
-        this.load.spritesheet('hacker', 'assets/sprites/hacker.png', {
+        this.load.spritesheet('Owlet_Monster_Walk', 'assets/sprites/Owlet_Monster_Walk_6.png', {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+
+        this.load.spritesheet('Owlet_Monster_Idle', 'assets/sprites/Owlet_Monster_Idle_4.png', {
             frameWidth: 32,
             frameHeight: 32
         });
     }
 
     create() {
-        // Create Tiled map
+        /* ---------------- CHAT ---------------- */
+        initChat(this.myPlayerId);
+
+        /* ---------------- MAP ---------------- */
         const map = this.make.tilemap({ key: 'office_map' });
 
-        // Match the tileset name in Tiled
-        const tileset = map.addTilesetImage('office_tiles');
+        const tileset1 = map.addTilesetImage('office_tileset', 'office_tileset');
+        const tileset2 = map.addTilesetImage('office_tileset2', 'office_tileset2');
 
-        // Layer names must exactly match Tiled
-        const floorLayer = map.createLayer('floor', tileset, 0, 0);
-        const wallsLayer = map.createLayer('walls', tileset, 0, 0);
+        const floor = map.createLayer('floor', [tileset1, tileset2], 0, 0);
+        const wall = map.createLayer('wall', [tileset1, tileset2], 0, 0);
+        const furniture = map.createLayer('furniture', [tileset1, tileset2], 0, 0);
+        const collision = map.createLayer('collision', [tileset1, tileset2], 0, 0);
 
-        // Enable collisions on tiles with property 'collides: true'
-        wallsLayer.setCollisionByProperty({ collides: true });
+        collision.setCollisionByProperty({ collides: true });
+        collision.setVisible(false);
+        //this.physics.add.collider(this.player, collisionLayer);
 
-        // Add player
-        this.player = this.physics.add.sprite(100, 100, 'hacker', 0);
-        this.physics.add.collider(this.player, wallsLayer);
-        this.player.setCollideWorldBounds(true);
+        /* ---------------- PLAYER ---------------- */
+        this.player = this.physics.add.sprite(64, 64, 'Owlet_Monster_Idle', 0);
+        this.player.setScale(1.25);
+        this.player.setTint(this.myPlayerSkin);
 
-        // Animations
-        this.createAnimations();
+        // TOP-DOWN SETTINGS (CRITICAL)
+        this.player.body.setAllowGravity(false);
+        this.player.body.setCollideWorldBounds(false);
+        this.player.body.setSize(20, 20);
+        this.player.body.setOffset(6, 10);
 
-        // Input
+        this.physics.add.collider(this.player, collision);
+
+        /* ---------------- CAMERA ---------------- */
+        this.cameras.main.startFollow(this.player);
+        this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+
+        /* ---------------- UI IGNORE ---------------- */
+        this.scene.get('UIScene')?.cameras.main.ignore([
+            floor,
+            wall,
+            furniture,
+            collision
+        ]);
+
+        /* ---------------- NAME TAG ---------------- */
+        this.playerNameText = this.add.text(this.player.x, this.player.y - 40, this.myPlayerName, {
+            font: '14px Arial',
+            fill: '#ffffff',
+            stroke: '#000000',
+            strokeThickness: 3
+        }).setOrigin(0.5);
+
+        /* ---------------- INPUT ---------------- */
         this.cursors = this.input.keyboard.createCursorKeys();
+
+        /* ---------------- ANIMATIONS ---------------- */
+        this.createAnimations();
+        this.player.play('idle');
+
+        /* ---------------- NETWORK ---------------- */
+        connectMovement(this, data => this.handleNetwork(data));
+
+        setInterval(() => {
+            if (!this.player.body) return;
+            sendMovement(
+                `${this.myPlayerId}:${Math.round(this.player.x)}:${Math.round(this.player.y)}:${this.myPlayerName}:${this.myPlayerSkin}`
+            );
+        }, 1000);
     }
 
     createAnimations() {
         this.anims.create({
-            key: 'walk-down',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 0, end: 3 }),
-            frameRate: 8,
+            key: 'walk',
+            frames: this.anims.generateFrameNumbers('Owlet_Monster_Walk', { start: 0, end: 5 }),
+            frameRate: 10,
             repeat: -1
         });
-        this.anims.create({
-            key: 'walk-left',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 4, end: 7 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'walk-right',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 8, end: 11 }),
-            frameRate: 8,
-            repeat: -1
-        });
-        this.anims.create({
-            key: 'walk-up',
-            frames: this.anims.generateFrameNumbers('hacker', { start: 12, end: 15 }),
-            frameRate: 8,
-            repeat: -1
-        });
+
         this.anims.create({
             key: 'idle',
-            frames: [{ key: 'hacker', frame: 0 }],
-            frameRate: 1
+            frames: this.anims.generateFrameNumbers('Owlet_Monster_Idle', { start: 0, end: 3 }),
+            frameRate: 4,
+            repeat: -1
         });
     }
 
     update() {
-        const speed = 100;
-        this.player.body.setVelocity(0);
+        const speed = 125;
+        const body = this.player.body;
 
-        // Horizontal movement
+        body.setVelocity(0);
+
+        let moving = false;
+
         if (this.cursors.left.isDown) {
-            this.player.body.setVelocityX(-speed);
-            this.player.anims.play('walk-left', true);
+            body.setVelocityX(-speed);
+            this.player.setFlipX(true);
+            moving = true;
         } else if (this.cursors.right.isDown) {
-            this.player.body.setVelocityX(speed);
-            this.player.anims.play('walk-right', true);
+            body.setVelocityX(speed);
+            this.player.setFlipX(false);
+            moving = true;
         }
 
-        // Vertical movement
         if (this.cursors.up.isDown) {
-            this.player.body.setVelocityY(-speed);
-            this.player.anims.play('walk-up', true);
+            body.setVelocityY(-speed);
+            moving = true;
         } else if (this.cursors.down.isDown) {
-            this.player.body.setVelocityY(speed);
-            this.player.anims.play('walk-down', true);
+            body.setVelocityY(speed);
+            moving = true;
         }
 
-        // Idle
-        if (
-            !this.cursors.left.isDown &&
-            !this.cursors.right.isDown &&
-            !this.cursors.up.isDown &&
-            !this.cursors.down.isDown
-        ) {
-            this.player.anims.play('idle', true);
+        if (moving) {
+            this.player.play('walk', true);
+        } else {
+            this.player.play('idle', true);
+        }
+
+        this.player.setDepth(this.player.y);
+        this.playerNameText.setPosition(this.player.x, this.player.y - 40);
+        this.playerNameText.setDepth(this.player.y + 1000);
+    }
+
+    handleNetwork(data) {
+        const parts = data.split(':');
+        if (parts[0] !== 'Broadcast') return;
+
+        const id = Number(parts[1]);
+        if (id === this.myPlayerId) return;
+
+        const x = Number(parts[2]);
+        const y = Number(parts[3]);
+        const name = parts[4] || 'Player';
+        const skin = Number(parts[5]) || 0xffffff;
+
+        if (!this.otherPlayers[id]) {
+            const sprite = this.physics.add.sprite(x, y, 'Owlet_Monster_Idle');
+            sprite.body.setAllowGravity(false);
+            sprite.setTint(skin);
+
+            const label = this.add.text(x, y - 40, name, {
+                font: '14px Arial',
+                fill: '#fff',
+                stroke: '#000',
+                strokeThickness: 3
+            }).setOrigin(0.5);
+
+            this.otherPlayers[id] = { sprite, label };
+        } else {
+            this.otherPlayers[id].sprite.setPosition(x, y);
+            this.otherPlayers[id].label.setPosition(x, y - 40);
         }
     }
 }

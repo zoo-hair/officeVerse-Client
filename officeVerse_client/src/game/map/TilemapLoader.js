@@ -5,6 +5,7 @@ export default class TileMapLoader {
    * @param {string} tilesetName  (name inside Tiled)
    * @param {string} tilesetKey   (key used in preload)
    */
+  /*
   constructor(scene, mapKey, tilesetName, tilesetKey) {
     this.scene = scene;
     this.mapKey = mapKey;
@@ -56,4 +57,34 @@ export default class TileMapLoader {
       }
     };
   }
+} */
+export default class TileMapLoader {
+  constructor(scene) {
+    this.scene = scene;
+  }
+
+  load() {
+    const map = this.scene.make.tilemap({
+      key: 'office_map'
+    });
+
+    const tileset = map.addTilesetImage(
+      'Modern_Office_32x32', // MUST match tileset name in Tiled
+      'office-tiles'
+    );
+
+    const floor = map.createLayer('floor', tileset, 0, 0);
+    const wall = map.createLayer('wall', tileset, 0, 0);
+    const furniture = map.createLayer('furniture', tileset, 0, 0);
+    const collision = map.createLayer('collision', tileset, 0, 0);
+
+    // Collision
+    collision.setCollisionByExclusion([-1]);
+
+    return {
+      map,
+      layers: { floor, wall, furniture, collision }
+    };
+  }
 }
+

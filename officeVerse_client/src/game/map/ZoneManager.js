@@ -1,84 +1,29 @@
 export default class ZoneManager {
-  /**
-   * @param {Phaser.Scene} scene
-   * @param {Phaser.Tilemaps.Tilemap} map
-   * @param {Phaser.GameObjects.GameObject} player
-   */
-  constructor(scene, map, player) {
+  constructor(scene, map) {
     this.scene = scene;
     this.map = map;
-    this.player = player;
-    this.zones = scene.physics.add.staticGroup();
-
-    this.createZones();
+    this.zones = this.scene.physics.add.staticGroup();
   }
 
   createZones() {
-    const zoneLayer = this.map.getObjectLayer("zones");
+    const zoneLayer = this.map.getObjectLayer('zone');
 
-    if (!zoneLayer) {
-      console.warn("No zones layer found");
-      return;
-    }
+    if (!zoneLayer) return;
 
     zoneLayer.objects.forEach(obj => {
-      const zone = this.zones.create(
+      const zone = this.scene.add.rectangle(
         obj.x + obj.width / 2,
         obj.y + obj.height / 2,
-        null
+        obj.width,
+        obj.height
       );
 
-      zone.setSize(obj.width, obj.height);
-      zone.setVisible(false);
-      zone.name = obj.name; // IMPORTANT
+      this.scene.physics.add.existing(zone, true);
+      zone.name = obj.name;
 
-      zone.refreshBody();
+      this.zones.add(zone);
     });
 
-    // Overlap detection
-    this.scene.physics.add.overlap(
-      this.player,
-      this.zones,
-      this.handleZoneEnter,
-      null,
-      this
-    );
-  }
-
-  handleZoneEnter(player, zone) {
-    switch (zone.name) {
-      case "exit":
-        this.handleExit();
-        break;
-
-      case "meeting":
-        this.handleMeeting();
-        break;
-
-      case "pantry":
-        this.handlePantry();
-        break;
-
-      default:
-        console.log("Entered zone:", zone.name);
-    }
-  }
-
-  handleExit() {
-    console.log("Exit zone entered");
-
-    this.scene.cameras.main.fadeOut(300);
-
-    this.scene.time.delayedCall(300, () => {
-      this.scene.scene.start("LauncherScene");
-    });
-  }
-
-  handleMeeting() {
-    console.log("Meeting room entered");
-  }
-
-  handlePantry() {
-    console.log("Pantry entered");
+    return this.zones;
   }
 }

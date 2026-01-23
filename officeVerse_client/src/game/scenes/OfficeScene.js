@@ -1,6 +1,8 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.esm.js';
 import { connectMovement, sendMovement } from '../../network/MovementSocket.js';
 import { initChat } from '../../network/ChatModule.js';
+//import ZoneManager from '../map/ZoneManager.js';
+//import ZoneSocket from '..ZoneSocket.js';
 
 export default class OfficeScene extends Phaser.Scene {
     constructor() {
@@ -173,6 +175,30 @@ export default class OfficeScene extends Phaser.Scene {
                 `${this.myPlayerId}:${Math.round(this.player.x)}:${Math.round(this.player.y)}:${this.myPlayerName}:${this.myPlayerSkin}:${this.myPlayerCharacter}`
             );
         }, 1000);
+
+        /*
+        /* ---------------- ZONES ---------------- */
+     //   this.playerCurrentZones = new Set();
+     //   this.zones = {};
+     //   const zoneObjects = map.getObjectLayer('zone'); // Make sure layer is named "zone" in Tiled
+
+     //   zoneObjects.objects.forEach(obj => {
+     //       const { name, x, y, width, height } = obj;
+     //       if (!name) return;
+
+       //     const zone = this.add.zone(x + width / 2, y + height / 2, width, height);
+         //   this.physics.world.enable(zone);
+           // zone.body.setAllowGravity(false);
+          //  zone.body.setImmovable(true);
+
+            //this.zones[name] = zone;
+
+            // Optional: debug graphics
+           // const g = this.add.graphics();
+           // g.lineStyle(2, 0xff0000, 0.5);
+           // g.strokeRect(zone.x - width/2, zone.y - height/2, width, height);
+       // }); 
+    
     }
 
     createAnimations() {
@@ -245,7 +271,38 @@ export default class OfficeScene extends Phaser.Scene {
         this.player.setDepth(this.player.y);
         this.playerNameText.setPosition(this.player.x, this.player.y - 40);
         this.playerNameText.setDepth(this.player.y + 1000);
+
+    //     /* ---------------- ZONE DETECTION ---------------- */
+    //    Object.entries(this.zones).forEach(([zoneName, zone]) => {
+    //        const overlapping = Phaser.Geom.Intersects.RectangleToRectangle(
+    //            this.player.getBounds(),
+    //            zone.getBounds()
+    //        );
+
+    //        if (overlapping && !this.playerCurrentZones.has(zoneName)) {
+    //            this.playerCurrentZones.add(zoneName);
+    //            console.log('Entered zone:', zoneName);
+    //            this.handleEnterZone(zoneName);
+    //        } else if (!overlapping && this.playerCurrentZones.has(zoneName)) {
+    //            this.playerCurrentZones.delete(zoneName);
+    //            console.log('Exited zone:', zoneName);
+    //            this.handleExitZone(zoneName);
+    //        }
+    //    });
     }
+
+    // handleEnterZone(zoneName) {
+    //    switch(zoneName) {
+    //        case 'meetingRoom': console.log('You can start a meeting here'); break;
+    //        case 'genAI': console.log('You can interact with AI here'); break;
+    //        case 'gaming': console.log('You can play games here'); break;
+    //        case 'exit': console.log('Exit zone - maybe trigger map change'); break;
+    //    }
+    // }
+
+    //handleExitZone(zoneName) {
+    //    console.log('Left zone:', zoneName);
+    //}
 
     handleNetwork(data) {
         const parts = data.split(':');

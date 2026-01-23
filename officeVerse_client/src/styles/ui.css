@@ -330,3 +330,115 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #555;
 }
+
+/*Character and Skin Selection Styles */
+
+#character-selection {
+    margin-bottom: 20px;
+}
+
+#character-selection h3 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: #333;
+    text-align: center;
+}
+
+#character-options {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.character-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f5f5f5;
+}
+
+.character-option:hover {
+    background-color: #e8e8e8;
+    transform: translateY(-2px);
+}
+
+.character-option.selected {
+    border-color: #4CAF50;
+    background-color: #e8f5e9;
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+.character-preview {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background-color: #fff;
+    border: 2px solid #ddd;
+    image-rendering: pixelated;
+    animation: idle-bounce 1s ease-in-out infinite;
+}
+
+.character-option.selected .character-preview {
+    border-color: #4CAF50;
+}
+
+.character-option span {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+}
+
+.character-option.selected span {
+    color: #4CAF50;
+}
+
+@keyframes idle-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+#skin-selection h3 {
+    margin: 15px 0 10px 0;
+    font-size: 14px;
+    color: #333;
+    text-align: center;
+}
+
+#skin-options {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.skin-option {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.skin-option:hover {
+    transform: scale(1.1);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+}
+
+.skin-option.selected {
+    border-color: #4CAF50;
+    transform: scale(1.15);
+    box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+}

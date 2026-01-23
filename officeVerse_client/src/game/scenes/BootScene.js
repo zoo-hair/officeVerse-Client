@@ -26,6 +26,18 @@ export default class BootScene extends Phaser.Scene {
                 if (loginScreen) {
                     loginScreen.style.display = 'flex';
 
+                    // Setup Character Selection Logic
+                    const characters = document.querySelectorAll('.character-option');
+                    let selectedCharacter = 'owlet';
+
+                    characters.forEach(char => {
+                        char.onclick = () => {
+                            characters.forEach(c => c.classList.remove('selected'));
+                            char.classList.add('selected');
+                            selectedCharacter = char.getAttribute('data-character');
+                        };
+                    });
+
                     // Setup Skin Selection Logic
                     const skins = document.querySelectorAll('.skin-option');
                     let selectedSkin = '0xffffff';
@@ -56,6 +68,9 @@ export default class BootScene extends Phaser.Scene {
                 const name = nameInput.value.trim() || 'Player';
                 const id = idInput.value ? parseInt(idInput.value) : Math.floor(Math.random() * 100000);
 
+                // Get currently selected character
+                const activeChar = document.querySelector('.character-option.selected')?.getAttribute('data-character') || 'owlet';
+
                 // Get currently selected skin from DOM
                 const activeSkin = document.querySelector('.skin-option.selected')?.getAttribute('data-color') || '0xffffff';
 
@@ -64,7 +79,7 @@ export default class BootScene extends Phaser.Scene {
                     if (loginScreen) loginScreen.style.display = 'none';
 
                     // Start Game with Data
-                    this.scene.start('OfficeScene', { name: name, id: id, skin: activeSkin });
+                    this.scene.start('OfficeScene', { name: name, id: id, skin: activeSkin, character: activeChar } );
                 }
             };
         }

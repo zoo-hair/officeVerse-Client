@@ -6,12 +6,35 @@ export default class OfficeScene extends Phaser.Scene {
     constructor() {
         super('OfficeScene');
         this.otherPlayers = {};
+        this.characterConfigs = {
+            owlet: {
+                walk: 'Owlet_Monster_Walk',
+                idle: 'Owlet_Monster_Idle'
+            },
+            dude: {
+                walk: 'Dude_Monster_Walk',
+                idle: 'Dude_Monster_Idle'
+            },
+            pink: {
+                walk: 'Pink_Monster_Walk',
+                idle: 'Pink_Monster_Idle'
+            }
+        };
     }
 
     init(data) {
         this.myPlayerName = data?.name || 'Player';
         this.myPlayerId = data?.id || Math.floor(Math.random() * 100000);
         this.myPlayerSkin = data?.skin || 0xffffff;
+        // new 
+        this.myPlayerCharacter = data?.character || 'owlet';
+
+        console.log('Parsed values:', {
+            name: this.myPlayerName,
+            id: this.myPlayerId,
+            skin: this.myPlayerSkin,
+            character: this.myPlayerCharacter
+        }); // Debug log
     }
 
     preload() {
@@ -29,9 +52,52 @@ export default class OfficeScene extends Phaser.Scene {
             frameWidth: 32,
             frameHeight: 32
         });
+
+        // Try to load Dude Monster (optional - will use Owlet as fallback)
+        this.load.on('loaderror', (file) => {
+            console.log('Failed to load:', file.key);
+        });
+
+        // Dude Monster
+        this.load.spritesheet('Dude_Monster_Walk', 'assets/sprites/Dude_Monster_Walk_6.png', {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+        this.load.spritesheet('Dude_Monster_Idle', 'assets/sprites/Dude_Monster_Idle_4.png', {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+
+        // Pink Monster
+        this.load.spritesheet('Pink_Monster_Walk', 'assets/sprites/Pink_Monster_Walk_6.png', {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+        this.load.spritesheet('Pink_Monster_Idle', 'assets/sprites/Pink_Monster_Idle_4.png', {
+            frameWidth: 32,
+            frameHeight: 32
+        });
     }
 
     create() {
+
+        // Update character configs based on what actually loaded
+        if (this.textures.exists('Dude_Monster_Walk')) {
+            this.characterConfigs.dude = {
+                walk: 'Dude_Monster_Walk',
+                idle: 'Dude_Monster_Idle'
+            };
+        }
+        if (this.textures.exists('Pink_Monster_Walk')) {
+            this.characterConfigs.pink = {
+                walk: 'Pink_Monster_Walk',
+                idle: 'Pink_Monster_Idle'
+            };
+        }
+
+        console.log('Character configs:', this.characterConfigs); // Debug log
+
+
         /* ---------------- CHAT ---------------- */
         initChat(this.myPlayerId);
 
@@ -51,9 +117,15 @@ export default class OfficeScene extends Phaser.Scene {
         //this.physics.add.collider(this.player, collisionLayer);
 
         /* ---------------- PLAYER ---------------- */
-        this.player = this.physics.add.sprite(64, 64, 'Owlet_Monster_Idle', 0);
+        // Use selected character's idle sprite
+        const idleSprite = this.characterConfigs[this.myPlayerCharacter].idle;
+        console.log('Using idle sprite:', idleSprite); // Debug log
+        // Create player sprite
+        this.player = this.physics.add.sprite(64, 64, idleSprite, 0);
         this.player.setScale(1.25);
         this.player.setTint(this.myPlayerSkin);
+        // Assign character type for future reference
+        this.player.characterType = this.myPlayerCharacter;
 
         // TOP-DOWN SETTINGS (CRITICAL)
         this.player.body.setAllowGravity(false);
@@ -77,7 +149,7 @@ export default class OfficeScene extends Phaser.Scene {
 
         /* ---------------- NAME TAG ---------------- */
         this.playerNameText = this.add.text(this.player.x, this.player.y - 40, this.myPlayerName, {
-            font: '14px Arial',
+            font: '14px Lucida Console',
             fill: '#ffffff',
             stroke: '#000000',
             strokeThickness: 3
@@ -88,38 +160,58 @@ export default class OfficeScene extends Phaser.Scene {
 
         /* ---------------- ANIMATIONS ---------------- */
         this.createAnimations();
-        this.player.play('idle');
+        // Play idle animation based on selected character
+        this.player.play(`${this.myPlayerCharacter}_idle`);
 
         /* ---------------- NETWORK ---------------- */
         connectMovement(this, data => this.handleNetwork(data));
 
         setInterval(() => {
             if (!this.player.body) return;
+            // Send character type along with other data
             sendMovement(
-                `${this.myPlayerId}:${Math.round(this.player.x)}:${Math.round(this.player.y)}:${this.myPlayerName}:${this.myPlayerSkin}`
+                `${this.myPlayerId}:${Math.round(this.player.x)}:${Math.round(this.player.y)}:${this.myPlayerName}:${this.myPlayerSkin}:${this.myPlayerCharacter}`
             );
         }, 1000);
     }
 
     createAnimations() {
-        this.anims.create({
-            key: 'walk',
-            frames: this.anims.generateFrameNumbers('Owlet_Monster_Walk', { start: 0, end: 5 }),
-            frameRate: 10,
-            repeat: -1
-        });
+        // Create animations for all characters
+        Object.keys(this.characterConfigs).forEach(charKey => {
+            const config = this.characterConfigs[charKey];
+            
+            // Only create animations if textures exist
+            if (!this.textures.exists(config.walk) || !this.textures.exists(config.idle)) {
+                console.log(`Skipping animations for ${charKey} - textures not found`);
+                return;
+            }
 
-        this.anims.create({
-            key: 'idle',
-            frames: this.anims.generateFrameNumbers('Owlet_Monster_Idle', { start: 0, end: 3 }),
-            frameRate: 4,
-            repeat: -1
+            // Walk animation
+            if (!this.anims.exists(`${charKey}_walk`)) {
+                this.anims.create({
+                    key: `${charKey}_walk`,
+                    frames: this.anims.generateFrameNumbers(config.walk, { start: 0, end: 5 }),
+                    frameRate: 10,
+                    repeat: -1
+                });
+            }
+
+            // Idle animation
+            if (!this.anims.exists(`${charKey}_idle`)) {
+                this.anims.create({
+                    key: `${charKey}_idle`,
+                    frames: this.anims.generateFrameNumbers(config.idle, { start: 0, end: 3 }),
+                    frameRate: 4,
+                    repeat: -1
+                });
+            }
         });
     }
 
     update() {
         const speed = 125;
         const body = this.player.body;
+        const char = this.player.characterType;
 
         body.setVelocity(0);
 
@@ -143,10 +235,11 @@ export default class OfficeScene extends Phaser.Scene {
             moving = true;
         }
 
-        if (moving) {
-            this.player.play('walk', true);
-        } else {
-            this.player.play('idle', true);
+        const animKey = moving ? `${char}_walk` : `${char}_idle`;
+
+        // Only change animation if it's not already playing
+        if (this.player.anims.currentAnim?.key !== animKey) {
+            this.player.play(animKey);
         }
 
         this.player.setDepth(this.player.y);
@@ -165,14 +258,22 @@ export default class OfficeScene extends Phaser.Scene {
         const y = Number(parts[3]);
         const name = parts[4] || 'Player';
         const skin = Number(parts[5]) || 0xffffff;
+        // new
+        const character = parts[6] || 'owlet';
 
         if (!this.otherPlayers[id]) {
-            const sprite = this.physics.add.sprite(x, y, 'Owlet_Monster_Idle');
+            // New player joined
+            const idleSprite = this.characterConfigs[character]?.idle || 'Owlet_Monster_Idle';
+            const sprite = this.physics.add.sprite(x, y, idleSprite);
             sprite.body.setAllowGravity(false);
             sprite.setTint(skin);
+            // Assign character type for future reference
+            sprite.characterType = character;
+
+            sprite.play(`${character}_idle`);
 
             const label = this.add.text(x, y - 40, name, {
-                font: '14px Arial',
+                font: '14px Lucida Console',
                 fill: '#fff',
                 stroke: '#000',
                 strokeThickness: 3
@@ -180,8 +281,28 @@ export default class OfficeScene extends Phaser.Scene {
 
             this.otherPlayers[id] = { sprite, label };
         } else {
-            this.otherPlayers[id].sprite.setPosition(x, y);
-            this.otherPlayers[id].label.setPosition(x, y - 40);
+
+            // Existing player - update position
+        const other = this.otherPlayers[id];
+        const sprite = other.sprite;
+
+        // Detect movement
+        const moving =
+            Math.abs(sprite.x - x) > 1 ||
+            Math.abs(sprite.y - y) > 1;
+
+        sprite.setPosition(x, y);
+        other.label.setPosition(x, y - 40);
+
+        const animKey = moving
+            ? `${sprite.characterType}_walk`
+            : `${sprite.characterType}_idle`;
+
+        // Prevent animation spam
+        if (sprite.anims.currentAnim?.key !== animKey) {
+            sprite.play(animKey);
+        }
+            
         }
     }
 }

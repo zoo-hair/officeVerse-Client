@@ -19,15 +19,38 @@
     <div id="login-screen" style="display: none;">
         <div id="login-form">
             <h2>Enter Office</h2>
-            <div id="skin-selection">
-                <!-- Data-color is hex string -->
-                <div class="skin-option selected" style="background-color: #ffffff;" data-color="0xffffff"
-                    title="Original"></div>
-                <div class="skin-option" style="background-color: #ff5555;" data-color="0xff5555" title="Red"></div>
-                <div class="skin-option" style="background-color: #55ff55;" data-color="0x55ff55" title="Green"></div>
-                <div class="skin-option" style="background-color: #5555ff;" data-color="0x5555ff" title="Blue"></div>
-                <div class="skin-option" style="background-color: #ffff55;" data-color="0xffff55" title="Yellow"></div>
+            
+            <!-- Character Selection -->
+            <div id="character-selection">
+                <h3>Choose Character</h3>
+                <div id="character-options">
+                    <div class="character-option selected" data-character="owlet">
+                        <div class="character-preview" style="background-image: url('./assets/sprites/Owlet_Monster_Idle_4.png'); background-size: 400% 100%; background-position: 0 0;"></div>
+                        <span>Owlet</span>
+                    </div>
+                    <div class="character-option" data-character="dude">
+                        <div class="character-preview" style="background-image: url('./assets/sprites/Dude_Monster_Idle_4.png'); background-size: 400% 100%; background-position: 0 0;"></div>
+                        <span>Dude</span>
+                    </div>
+                    <div class="character-option" data-character="pink">
+                        <div class="character-preview" style="background-image: url('./assets/sprites/Pink_Monster_Idle_4.png'); background-size: 400% 100%; background-position: 0 0;"></div>
+                        <span>Pink</span>
+                    </div>
+                </div>
             </div>
+
+            <!-- Skin Selection -->
+            <div id="skin-selection">
+                <h3>Choose Color</h3>
+                <div id="skin-options">
+                    <div class="skin-option selected" style="background-color: #ffffff;" data-color="0xffffff" title="White"></div>
+                    <div class="skin-option" style="background-color: #ff5555;" data-color="0xff5555" title="Red"></div>
+                    <div class="skin-option" style="background-color: #55ff55;" data-color="0x55ff55" title="Green"></div>
+                    <div class="skin-option" style="background-color: #5555ff;" data-color="0x5555ff" title="Blue"></div>
+                    <div class="skin-option" style="background-color: #ffff55;" data-color="0xffff55" title="Yellow"></div>
+                </div>
+            </div>
+
             <input type="text" id="player-name" placeholder="Your Name" maxlength="12" required>
             <input type="number" id="player-id" placeholder="ID (Optional)" min="1" max="99999">
             <button id="login-btn">Start Game</button>
@@ -50,7 +73,6 @@
         <!-- Personal Chat View -->
         <div id="personal-view" class="chat-view">
             <div id="active-players-list">
-                <!-- Populated by JS -->
                 <div style="font-size:12px; color:#666; padding:8px;">Waiting for players...</div>
             </div>
             <div id="personal-history" class="history">
